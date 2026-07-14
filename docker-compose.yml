@@ -26,7 +26,8 @@ services:
       - DEBUG=true
       - GOOGLE_APPLICATION_CREDENTIALS=/app/firebase-credentials.json
     env_file:
-      - .env
+      - path: .env
+        required: false
     depends_on:
       - db
     restart: unless-stopped
