@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}企業管理 - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ヘッダー -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-building me-2 text-primary"></i>
+            企業管理
+        </h2>
+        <div class="d-flex gap-2">
+            <a href="/system-admin/companies/new" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-1"></i>
+                新規登録
+            </a>
+            <a href="/system-admin/dashboard" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                ダッシュボードに戻る
+            </a>
+        </div>
+    </div>
+
+    <!-- 検索・フィルター -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form id="search-form" class="row g-3" onsubmit="searchCompanies(event)">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="search-input" class="form-control"
+                               placeholder="企業名で検索...">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select id="status-filter" class="form-select" onchange="searchCompanies()">
+                        <option value="">全てのステータス</option>
+                        <option value="active">アクティブ</option>
+                        <option value="suspended">停止中</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        検索
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 企業一覧テーブル -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div id="companies-table" class="table-responsive">
+                <!-- ローディング -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">読み込み中...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ページ読み込み時に企業一覧を取得
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCompanies();
+    });
+
+    async function loadCompanies(search = '', status = '') {
+        const tableContainer = document.getElementById('companies-table');
+
+        try {
+            let url = '/api/v1/system-admin/companies';
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status_filter', status);
+            if (params.toString()) url += '?' + params.toString();
+
+            const headers = { 'Content-Type': 'application/json' };
+            if (typeof currentIdToken !== 'undefined' && currentIdToken) {
+                headers['Authorization'] = `Bearer ${currentIdToken}`;
+            }
+            const response = await fetch(url, { headers });
+
+            if (!response.ok) {
+                throw new Error('企業一覧の取得に失敗しました');
+            }
+
+            const data = await response.json();
+            renderCompaniesTable(data.companies);
+        } catch (error) {
+            console.error('Error:', error);
+            tableContainer.innerHTML = `
+                <div class="alert alert-danger m-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    ${error.message}
+                </div>
+            `;
+        }
+    }
+
+    function searchCompanies(event) {
+        if (event) event.preventDefault();
+        const search = document.getElementById('search-input').value;
+        const status = document.getElementById('status-filter').value;
+        loadCompanies(search, status);
+    }
+
+    function renderCompaniesTable(companies) {
+        const tableContainer = document.getElementById('companies-table');
+
+        if (companies.length === 0) {
+            tableContainer.innerHTML = `
+                <div class="text-center py-5 text-secondary">
+                    <i class="bi bi-inbox fs-1"></i>
+                    <p class="mt-2">企業が見つかりません</p>
+                </div>
+            `;
+            return;
+        }
+
+        const rows = companies.map(company => {
+            const statusBadge = company.status === 'active'
+                ? '<span class="badge bg-success">アクティブ</span>'
+                : '<span class="badge bg-danger">停止中</span>';
+
+            const createdAt = new Date(company.created_at).toLocaleDateString('ja-JP');
+
+            return `
+                <tr style="cursor: pointer;" onclick="location.href='/system-admin/companies/${company.id}'">
+                    <td class="fw-medium">${company.name}</td>
+                    <td>${statusBadge}</td>
+                    <td>${company.boss_count}</td>
+                    <td>${company.employee_count}</td>
+                    <td class="text-secondary">${createdAt}</td>
+                    <td>
+                        <a href="/system-admin/companies/${company.id}"
+                           class="btn btn-sm btn-outline-primary"
+                           onclick="event.stopPropagation();">
+                            <i class="bi bi-eye"></i> 詳細
+                        </a>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        tableContainer.innerHTML = `
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>企業名</th>
+                        <th>ステータス</th>
+                        <th>社長数</th>
+                        <th>従業員数</th>
+                        <th>作成日</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows}
+                </tbody>
+            </table>
+        `;
+    }
+</script>
+{% endblock %}

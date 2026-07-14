@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}企業新規登録 - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ヘッダー -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-building-add me-2 text-primary"></i>
+            企業新規登録
+        </h2>
+        <a href="/system-admin/companies" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            一覧に戻る
+        </a>
+    </div>
+
+    <!-- 登録フォーム -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form id="company-form" onsubmit="submitForm(event)">
+                        <!-- 会社情報 -->
+                        <h5 class="mb-3">
+                            <i class="bi bi-building me-2 text-secondary"></i>
+                            会社情報
+                        </h5>
+                        <div class="mb-4">
+                            <label for="company_name" class="form-label">会社名 <span class="text-danger">*</span></label>
+                            <input type="text" id="company_name" name="company_name"
+                                   class="form-control form-control-lg"
+                                   placeholder="株式会社〇〇" required>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- 社長情報 -->
+                        <h5 class="mb-3">
+                            <i class="bi bi-person-badge me-2 text-secondary"></i>
+                            社長（管理者）情報
+                        </h5>
+                        <div class="mb-3">
+                            <label for="boss_name" class="form-label">社長名 <span class="text-danger">*</span></label>
+                            <input type="text" id="boss_name" name="boss_name"
+                                   class="form-control form-control-lg"
+                                   placeholder="山田 太郎" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="boss_email" class="form-label">メールアドレス <span class="text-danger">*</span></label>
+                            <input type="email" id="boss_email" name="boss_email"
+                                   class="form-control form-control-lg"
+                                   placeholder="boss@example.com" required>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                このメールアドレスにパスワード設定リンクが送信されます
+                            </div>
+                        </div>
+
+                        <!-- エラーメッセージ -->
+                        <div id="error-message" class="alert alert-danger d-none" role="alert">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <span id="error-text"></span>
+                        </div>
+
+                        <!-- 成功メッセージ -->
+                        <div id="success-message" class="alert alert-success d-none" role="alert">
+                            <h5 class="alert-heading">
+                                <i class="bi bi-check-circle me-2"></i>
+                                登録完了
+                            </h5>
+                            <p id="success-text" class="mb-3"></p>
+                            <hr>
+                            <div id="password-link-container" class="d-none">
+                                <p class="mb-2"><strong>パスワード設定リンク:</strong></p>
+                                <div class="input-group mb-3">
+                                    <input type="text" id="password-link" class="form-control" readonly>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="copyLink()">
+                                        <i class="bi bi-clipboard"></i> コピー
+                                    </button>
+                                </div>
+                                <p class="small text-muted">
+                                    <i class="bi bi-envelope me-1"></i>
+                                    このリンクを社長にメールで送信してください
+                                </p>
+                            </div>
+                            <a href="/system-admin/companies" class="btn btn-success">
+                                <i class="bi bi-list me-1"></i>
+                                企業一覧へ
+                            </a>
+                            <button type="button" class="btn btn-outline-success" onclick="resetForm()">
+                                <i class="bi bi-plus me-1"></i>
+                                続けて登録
+                            </button>
+                        </div>
+
+                        <!-- 送信ボタン -->
+                        <div id="submit-container" class="d-grid gap-2">
+                            <button type="submit" id="submit-btn" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-lg me-2"></i>
+                                企業を登録
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function submitForm(event) {
+        event.preventDefault();
+
+        const submitBtn = document.getElementById('submit-btn');
+        const errorDiv = document.getElementById('error-message');
+        const successDiv = document.getElementById('success-message');
+
+        // UIリセット
+        errorDiv.classList.add('d-none');
+        successDiv.classList.add('d-none');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>登録中...';
+
+        const data = {
+            company_name: document.getElementById('company_name').value,
+            boss_name: document.getElementById('boss_name').value,
+            boss_email: document.getElementById('boss_email').value,
+        };
+
+        try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (typeof currentIdToken !== 'undefined' && currentIdToken) {
+                headers['Authorization'] = `Bearer ${currentIdToken}`;
+            }
+
+            const response = await fetch('/api/v1/system-admin/companies', {
+                method: 'POST',
+                headers: headers,
+                body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.detail || '登録に失敗しました');
+            }
+
+            // 成功
+            document.getElementById('success-text').textContent = result.message;
+
+            if (result.password_reset_link) {
+                document.getElementById('password-link').value = result.password_reset_link;
+                document.getElementById('password-link-container').classList.remove('d-none');
+            }
+
+            successDiv.classList.remove('d-none');
+            document.getElementById('submit-container').classList.add('d-none');
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('error-text').textContent = error.message;
+            errorDiv.classList.remove('d-none');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i>企業を登録';
+        }
+    }
+
+    function copyLink() {
+        const linkInput = document.getElementById('password-link');
+        linkInput.select();
+        document.execCommand('copy');
+
+        // フィードバック
+        const btn = event.target.closest('button');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check"></i> コピー済み';
+        btn.classList.add('btn-success');
+        btn.classList.remove('btn-outline-secondary');
+
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.remove('btn-success');
+            btn.classList.add('btn-outline-secondary');
+        }, 2000);
+    }
+
+    function resetForm() {
+        document.getElementById('company-form').reset();
+        document.getElementById('error-message').classList.add('d-none');
+        document.getElementById('success-message').classList.add('d-none');
+        document.getElementById('submit-container').classList.remove('d-none');
+        document.getElementById('password-link-container').classList.add('d-none');
+
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i>企業を登録';
+    }
+</script>
+{% endblock %}

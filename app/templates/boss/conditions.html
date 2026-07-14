@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}コンディションダッシュボード - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-heart-pulse me-2"></i>
+                コンディションダッシュボード
+            </h2>
+            <p class="text-muted mb-0">
+                {{ week_of.strftime('%Y年%m月%d日') }} 週
+            </p>
+        </div>
+        <div>
+            <a href="/employees" class="btn btn-outline-secondary">
+                <i class="bi bi-people me-1"></i>
+                社員管理
+            </a>
+        </div>
+    </div>
+
+    <!-- サマリーカード -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-primary">{{ summary.response_rate|round(0)|int }}%</div>
+                    <div class="text-muted">回答率</div>
+                    <div class="small text-muted mt-2">
+                        {{ summary.responded_count }} / {{ summary.total_employees }} 人
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-success">{{ summary.good_count }}</div>
+                    <div class="text-muted">
+                        <span style="font-size: 1.2rem;">&#128522;</span> 好調
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-warning">{{ summary.normal_count }}</div>
+                    <div class="text-muted">
+                        <span style="font-size: 1.2rem;">&#128528;</span> 普通
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 border-0 shadow-sm bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <div class="display-4 fw-bold text-danger">{{ summary.bad_count }}</div>
+                    <div class="text-muted">
+                        <span style="font-size: 1.2rem;">&#128546;</span> 不調
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社員別コンディション一覧 -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                社員別コンディション
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if employee_conditions %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>社員名</th>
+                            <th class="text-center">コンディション</th>
+                            <th>コメント</th>
+                            <th class="text-end">アクション</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ec in employee_conditions %}
+                        <tr>
+                            <td class="align-middle">
+                                <strong>{{ ec.employee_name }}</strong>
+                            </td>
+                            <td class="text-center align-middle">
+                                {% if ec.level %}
+                                    {% if ec.level == 3 %}
+                                    <span class="badge bg-success rounded-pill px-3 py-2">
+                                        <span style="font-size: 1.2rem;">&#128522;</span> 好調
+                                    </span>
+                                    {% elif ec.level == 2 %}
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                                        <span style="font-size: 1.2rem;">&#128528;</span> 普通
+                                    </span>
+                                    {% elif ec.level == 1 %}
+                                    <span class="badge bg-danger rounded-pill px-3 py-2">
+                                        <span style="font-size: 1.2rem;">&#128546;</span> 不調
+                                    </span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">
+                                    <i class="bi bi-question-circle me-1"></i>未回答
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                {% if ec.comment %}
+                                <span class="text-muted">{{ ec.comment }}</span>
+                                {% else %}
+                                <span class="text-muted fst-italic">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end align-middle">
+                                <a href="/one-on-one/{{ ec.employee_id }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-chat-dots me-1"></i>
+                                    1on1
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        hx-get="/api/v1/employees/{{ ec.employee_id }}/conditions"
+                                        hx-target="#history-modal-body"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#historyModal">
+                                    <i class="bi bi-clock-history me-1"></i>
+                                    履歴
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">まだ社員が登録されていません</p>
+                <a href="/employees/new" class="btn btn-primary">
+                    <i class="bi bi-person-plus me-1"></i>
+                    社員を招待する
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 履歴モーダル -->
+<div class="modal fade" id="historyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-clock-history me-2"></i>
+                    コンディション履歴
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="history-modal-body">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">読み込み中...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

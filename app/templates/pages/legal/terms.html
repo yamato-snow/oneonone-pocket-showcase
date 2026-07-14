@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h1 class="h3 mb-4">利用規約</h1>
+
+            <p class="text-dark small mb-4">最終更新日: 2025年1月5日</p>
+
+            <p class="mb-4">
+                本利用規約（以下「本規約」）は、KeepMoveLab（以下「当方」）が提供する
+                1on1ポケット（以下「本サービス」）の利用条件を定めるものです。
+                ユーザーは、本規約に同意の上、本サービスをご利用ください。
+            </p>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第1条（適用）</h2>
+                <ol class="mb-0">
+                    <li>本規約は、本サービスの利用に関する当方とユーザーとの間の権利義務関係を定めることを目的とします。</li>
+                    <li>本サービスを利用した時点で、ユーザーは本規約に同意したものとみなします。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第2条（定義）</h2>
+                <p>本規約において使用する用語の定義は以下のとおりです。</p>
+                <ul class="mb-0">
+                    <li><strong>ユーザー:</strong> 本サービスを利用するすべての方</li>
+                    <li><strong>管理者:</strong> 企業アカウントを管理する社長または管理者権限を持つユーザー</li>
+                    <li><strong>社員:</strong> 管理者によって登録された従業員ユーザー</li>
+                </ul>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第3条（サービス内容）</h2>
+                <p>本サービスは、以下の機能を提供します。</p>
+                <ul class="mb-0">
+                    <li>社員のコンディション（体調・状態）の週次チェック機能</li>
+                    <li>AIによる1on1面談の質問提案機能</li>
+                    <li>1on1面談のメモ記録・履歴管理機能</li>
+                    <li>コンディション不調時のアラート通知機能</li>
+                </ul>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第4条（アカウント）</h2>
+                <ol class="mb-0">
+                    <li>アカウントは当方または当方が指定する管理者によって発行されます。</li>
+                    <li>ユーザーは、自己のアカウント情報を適切に管理する責任を負います。</li>
+                    <li>アカウントの第三者への譲渡・貸与は禁止します。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第5条（料金）</h2>
+                <ol class="mb-0">
+                    <li>本サービスの料金プランは以下のとおりです。
+                        <ul class="mt-2">
+                            <li>フリープラン: 3人まで無料</li>
+                            <li>ライトプラン: 10人まで月額1,980円（税込）</li>
+                            <li>スタンダードプラン: 30人まで月額4,980円（税込）</li>
+                        </ul>
+                    </li>
+                    <li>料金は月額制とし、毎月の利用料金を所定の方法でお支払いいただきます。</li>
+                    <li>当方は、事前に通知の上、料金を変更することがあります。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第6条（禁止事項）</h2>
+                <p>ユーザーは、以下の行為を行ってはなりません。</p>
+                <ul class="mb-0">
+                    <li>法令または公序良俗に違反する行為</li>
+                    <li>当方または第三者の権利を侵害する行為</li>
+                    <li>本サービスの運営を妨害する行為</li>
+                    <li>不正アクセスまたはそのおそれのある行為</li>
+                    <li>虚偽の情報を登録する行為</li>
+                    <li>本サービスを営利目的で第三者に提供する行為</li>
+                    <li>その他、当方が不適切と判断する行為</li>
+                </ul>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第7条（サービスの停止・変更）</h2>
+                <ol class="mb-0">
+                    <li>当方は、以下の場合、事前の通知なく本サービスを停止できます。
+                        <ul class="mt-2">
+                            <li>システムの保守・点検を行う場合</li>
+                            <li>天災・事故等の不可抗力による場合</li>
+                            <li>その他、当方がやむを得ないと判断した場合</li>
+                        </ul>
+                    </li>
+                    <li>当方は、本サービスの内容を変更・終了することがあります。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第8条（免責事項）</h2>
+                <ol class="mb-0">
+                    <li>当方は、本サービスの完全性・正確性・有用性を保証しません。</li>
+                    <li>AIによる質問提案は参考情報であり、その内容について当方は責任を負いません。</li>
+                    <li>本サービスの利用により生じた損害について、当方に故意または重過失がある場合を除き、当方は責任を負いません。</li>
+                    <li>ユーザー間またはユーザーと第三者との間のトラブルについて、当方は責任を負いません。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第9条（解約）</h2>
+                <ol class="mb-0">
+                    <li>ユーザーは、いつでも本サービスを解約することができます。</li>
+                    <li>月の途中で解約した場合でも、日割り計算による返金は行いません。</li>
+                    <li>解約後、ユーザーのデータは一定期間経過後に削除されます。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第10条（規約の変更）</h2>
+                <p>
+                    当方は、必要に応じて本規約を変更することがあります。
+                    変更後の規約は、本サービス上に掲載した時点で効力を生じます。
+                    重要な変更がある場合は、事前にお知らせします。
+                </p>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第11条（準拠法・裁判管轄）</h2>
+                <ol class="mb-0">
+                    <li>本規約の解釈は、日本法に準拠します。</li>
+                    <li>本サービスに関する紛争については、東京地方裁判所を第一審の専属的合意管轄裁判所とします。</li>
+                </ol>
+            </section>
+
+            <section class="mb-4">
+                <h2 class="h5 mb-3">第12条（お問い合わせ）</h2>
+                <p>本規約に関するお問い合わせは、以下までご連絡ください。</p>
+                <ul class="list-unstyled mb-0">
+                    <li><strong>運営者:</strong> KeepMoveLab</li>
+                    <li><strong>連絡先:</strong> <a href="https://x.com/KeepMoveLab" target="_blank" rel="noopener noreferrer">X（@KeepMoveLab）</a></li>
+                </ul>
+            </section>
+
+            <div class="mt-5 pt-3 border-top">
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>ホームに戻る
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

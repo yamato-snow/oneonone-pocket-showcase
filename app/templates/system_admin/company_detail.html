@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}{{ company.name }} - 企業詳細 - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ヘッダー -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-2">
+                    <li class="breadcrumb-item"><a href="/system-admin/dashboard">ダッシュボード</a></li>
+                    <li class="breadcrumb-item"><a href="/system-admin/companies">企業管理</a></li>
+                    <li class="breadcrumb-item active">{{ company.name }}</li>
+                </ol>
+            </nav>
+            <h2 class="mb-0">
+                <i class="bi bi-building me-2 text-primary"></i>
+                {{ company.name }}
+            </h2>
+        </div>
+        <a href="/system-admin/companies" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            一覧に戻る
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- 左カラム: 企業情報 -->
+        <div class="col-lg-4">
+            <!-- 企業情報カード -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>
+                        企業情報
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt class="text-secondary small">企業名</dt>
+                        <dd class="mb-3">{{ company.name }}</dd>
+
+                        <dt class="text-secondary small">ステータス</dt>
+                        <dd class="mb-3" id="company-status">
+                            {% if company.status == 'active' %}
+                            <span class="badge bg-success">アクティブ</span>
+                            {% else %}
+                            <span class="badge bg-danger">停止中</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="text-secondary small">作成日</dt>
+                        <dd class="mb-0">{{ company.created_at.strftime('%Y年%m月%d日') }}</dd>
+                    </dl>
+                </div>
+                <div class="card-footer bg-white">
+                    <div class="d-grid gap-2">
+                        {% if company.status == 'active' %}
+                        <button class="btn btn-outline-danger" onclick="changeStatus('suspended')">
+                            <i class="bi bi-pause-circle me-1"></i>
+                            停止する
+                        </button>
+                        {% else %}
+                        <button class="btn btn-outline-success" onclick="changeStatus('active')">
+                            <i class="bi bi-play-circle me-1"></i>
+                            有効にする
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- サブスクリプション情報 -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-credit-card me-2"></i>
+                        サブスクリプション
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if subscription %}
+                    <dl class="mb-0">
+                        <dt class="text-secondary small">プラン</dt>
+                        <dd class="mb-3">{{ subscription.plan }}</dd>
+
+                        <dt class="text-secondary small">ステータス</dt>
+                        <dd class="mb-0">
+                            {% if subscription.billing_status == 'active' %}
+                            <span class="badge bg-success">有効</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ subscription.billing_status }}</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                    {% else %}
+                    <p class="text-secondary mb-0">サブスクリプション情報なし</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 右カラム: Boss・Employee一覧 -->
+        <div class="col-lg-8">
+            <!-- Boss一覧 -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-badge me-2"></i>
+                        社長・管理者 ({{ bosses | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if bosses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>名前</th>
+                                    <th>メールアドレス</th>
+                                    <th>通知設定</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for boss in bosses %}
+                                <tr>
+                                    <td class="fw-medium">{{ boss.name }}</td>
+                                    <td>{{ boss.email }}</td>
+                                    <td>
+                                        {% if boss.notify_type %}
+                                        <span class="badge bg-info">{{ boss.notify_type }}</span>
+                                        {% else %}
+                                        <span class="text-secondary">未設定</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-secondary">
+                        <i class="bi bi-person-x fs-3"></i>
+                        <p class="mt-2 mb-0">社長・管理者がいません</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Employee一覧 -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people me-2"></i>
+                        従業員 ({{ employees | length }})
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if employees %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>名前</th>
+                                    <th>メールアドレス</th>
+                                    <th>ステータス</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for employee in employees %}
+                                <tr>
+                                    <td class="fw-medium">{{ employee.name }}</td>
+                                    <td>{{ employee.email }}</td>
+                                    <td>
+                                        {% if employee.status == 'active' %}
+                                        <span class="badge bg-success">アクティブ</span>
+                                        {% elif employee.status == 'invited' %}
+                                        <span class="badge bg-warning">招待中</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ employee.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-secondary">
+                        <i class="bi bi-people fs-3"></i>
+                        <p class="mt-2 mb-0">従業員がいません</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function changeStatus(newStatus) {
+        const statusText = newStatus === 'active' ? '有効' : '停止';
+        if (!confirm(`この企業を${statusText}にしますか？`)) {
+            return;
+        }
+
+        try {
+            const headers = { 'Content-Type': 'application/json' };
+            if (typeof currentIdToken !== 'undefined' && currentIdToken) {
+                headers['Authorization'] = `Bearer ${currentIdToken}`;
+            }
+
+            const response = await fetch('/api/v1/system-admin/companies/{{ company.id }}', {
+                method: 'PATCH',
+                headers: headers,
+                body: JSON.stringify({ status: newStatus }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || 'ステータス変更に失敗しました');
+            }
+
+            // ページをリロードして最新状態を表示
+            location.reload();
+        } catch (error) {
+            console.error('Error:', error);
+            alert(`エラー: ${error.message}`);
+        }
+    }
+</script>
+{% endblock %}

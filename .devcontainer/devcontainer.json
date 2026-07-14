@@ -1,0 +1,104 @@
+{
+  "name": "MVP Boost",
+
+  // Docker Composeを使用
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/app",
+
+  // コンテナ起動後のコマンド（uv使用）
+  "postCreateCommand": "uv sync && npm install -g @anthropic-ai/claude-code && echo '✅ Dev container ready!'",
+
+  // VS Codeカスタマイズ
+  "customizations": {
+    "vscode": {
+      "settings": {
+        // Python（venv内のインタープリタを使用）
+        "python.defaultInterpreterPath": "/app/.venv/bin/python",
+        "python.analysis.autoImportCompletions": true,
+        "python.analysis.typeCheckingMode": "basic",
+
+        // Linting & Formatting (Ruff)
+        "[python]": {
+          "editor.formatOnSave": true,
+          "editor.codeActionsOnSave": {
+            "source.fixAll.ruff": "explicit",
+            "source.organizeImports.ruff": "explicit"
+          },
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        },
+
+        // HTML/Jinja2
+        "[html]": {
+          "editor.formatOnSave": true,
+          "editor.defaultFormatter": "esbenp.prettier-vscode"
+        },
+        "[jinja-html]": {
+          "editor.formatOnSave": true
+        },
+
+        // General
+        "editor.tabSize": 4,
+        "files.trimTrailingWhitespace": true,
+        "files.insertFinalNewline": true,
+
+        // HTMX/Jinja Emmet
+        "emmet.includeLanguages": {
+          "jinja-html": "html",
+          "jinja": "html"
+        }
+      },
+      "extensions": [
+        // Python
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+
+        // Web (HTMX + Jinja2)
+        "esbenp.prettier-vscode",
+        "otovo-oss.htmx-tags",
+        "samuelcolvin.jinjahtml",
+
+        // Docker & Cloud
+        "ms-azuretools.vscode-docker",
+        "googlecloudtools.cloudcode",
+
+        // Utilities
+        "eamodio.gitlens",
+        "christian-kohler.path-intellisense",
+        "usernamehw.errorlens",
+        "gruntfuggly.todo-tree"
+      ]
+    }
+  },
+
+  // ポート転送（ブロック方式: 41xx）
+  "forwardPorts": [4100, 4120, 4130, 4140],
+  "portsAttributes": {
+    "4100": {
+      "label": "FastAPI App (プレゼンテーション層)",
+      "onAutoForward": "openBrowser"
+    },
+    "4120": {
+      "label": "PostgreSQL (データ層)"
+    },
+    "4130": {
+      "label": "Redis (--profile full)"
+    },
+    "4140": {
+      "label": "pgAdmin (--profile tools)"
+    }
+  },
+
+  // NOTE: dockerComposeFile 使用時、features は適用されない
+  // Node.js, git は Dockerfile の development ステージでインストール済み
+  // "features": { ... },
+
+  // コンテナ停止時の動作
+  "shutdownAction": "stopCompose",
+
+  // 環境変数
+  "remoteEnv": {
+    "PYTHONPATH": "/app"
+  }
+}

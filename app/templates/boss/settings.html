@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}設定 - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-gear me-2"></i>
+                設定
+            </h2>
+            <p class="text-muted mb-0">通知設定を管理します</p>
+        </div>
+        <a href="/conditions/dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            ダッシュボードへ
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- 通知設定カード -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-bell me-2"></i>
+                        通知設定
+                    </h5>
+                </div>
+                <div class="card-body" x-data="notificationSettings()">
+                    <form @submit.prevent="saveSettings">
+                        <!-- 通知タイプ選択 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">通知方法</label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-check card h-100"
+                                         :class="{'border-primary': notifyType === 'email'}">
+                                        <div class="card-body">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="notifyType"
+                                                   id="notifyEmail"
+                                                   value="email"
+                                                   x-model="notifyType"
+                                                   {% if not email_configured %}disabled{% endif %}>
+                                            <label class="form-check-label d-block" for="notifyEmail">
+                                                <i class="bi bi-envelope-fill text-primary me-2"></i>
+                                                <strong>メール通知</strong>
+                                                {% if email_configured %}
+                                                <span class="badge bg-success ms-2">利用可能</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary ms-2">未設定</span>
+                                                {% endif %}
+                                            </label>
+                                            <p class="text-muted small mt-2 mb-0">
+                                                メールで不調アラートを受け取ります
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check card h-100"
+                                         :class="{'border-primary': notifyType === 'line'}">
+                                        <div class="card-body">
+                                            <input class="form-check-input"
+                                                   type="radio"
+                                                   name="notifyType"
+                                                   id="notifyLine"
+                                                   value="line"
+                                                   x-model="notifyType"
+                                                   {% if not line_configured %}disabled{% endif %}>
+                                            <label class="form-check-label d-block" for="notifyLine">
+                                                <i class="bi bi-chat-fill text-success me-2"></i>
+                                                <strong>LINE通知</strong>
+                                                {% if line_configured %}
+                                                <span class="badge bg-success ms-2">利用可能</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary ms-2">未設定</span>
+                                                {% endif %}
+                                            </label>
+                                            <p class="text-muted small mt-2 mb-0">
+                                                LINEで不調アラートを受け取ります
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 通知先設定 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">通知先</label>
+                            <template x-if="notifyType === 'email'">
+                                <div>
+                                    <input type="email"
+                                           class="form-control"
+                                           x-model="notifyTarget"
+                                           placeholder="{{ boss.email if boss else current_user.email }}">
+                                    <small class="text-muted">
+                                        空欄の場合は登録メールアドレス（{{ boss.email if boss else current_user.email }}）に送信されます
+                                    </small>
+                                </div>
+                            </template>
+                            <template x-if="notifyType === 'line'">
+                                <div>
+                                    <input type="text"
+                                           class="form-control"
+                                           x-model="notifyTarget"
+                                           placeholder="LINE User ID">
+                                    <small class="text-muted">
+                                        LINE公式アカウントをフォローして、User IDを取得してください
+                                    </small>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- 保存ボタン -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    @click="testNotification"
+                                    :disabled="saving || testing">
+                                <span x-show="testing" class="spinner-border spinner-border-sm me-1"></span>
+                                <i x-show="!testing" class="bi bi-send me-1"></i>
+                                テスト送信
+                            </button>
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    :disabled="saving || testing">
+                                <span x-show="saving" class="spinner-border spinner-border-sm me-1"></span>
+                                <i x-show="!saving" class="bi bi-check-lg me-1"></i>
+                                保存
+                            </button>
+                        </div>
+
+                        <!-- 結果表示 -->
+                        <div x-show="message" x-transition class="mt-3">
+                            <div class="alert" :class="success ? 'alert-success' : 'alert-danger'">
+                                <i class="bi" :class="success ? 'bi-check-circle' : 'bi-exclamation-circle'"></i>
+                                <span x-text="message"></span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- アカウント情報カード -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        アカウント情報
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">名前</dt>
+                        <dd class="col-sm-8">{{ boss.name if boss else current_user.email }}</dd>
+
+                        <dt class="col-sm-4">メールアドレス</dt>
+                        <dd class="col-sm-8">{{ boss.email if boss else current_user.email }}</dd>
+
+                        <dt class="col-sm-4">会社</dt>
+                        <dd class="col-sm-8">{{ current_user.company_id }}</dd>
+
+                        <dt class="col-sm-4 mb-0">ロール</dt>
+                        <dd class="col-sm-8 mb-0">
+                            <span class="badge bg-primary">社長</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- サイドパネル -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-info">
+                <div class="card-header bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    通知について
+                </div>
+                <div class="card-body">
+                    <p class="small mb-3">
+                        社員のコンディションが「不調」の場合、自動的にアラート通知が送信されます。
+                    </p>
+                    <h6 class="fw-bold">通知タイミング</h6>
+                    <ul class="small mb-0">
+                        <li>社員がコンディションを入力した時</li>
+                        <li>不調（レベル1）の場合のみ</li>
+                    </ul>
+                </div>
+            </div>
+
+            {% if not line_configured and not email_configured %}
+            <div class="card shadow-sm border-warning mt-3">
+                <div class="card-header bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    通知未設定
+                </div>
+                <div class="card-body">
+                    <p class="small mb-0">
+                        通知機能を利用するには、管理者にLINEまたはSendGridの設定を依頼してください。
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function notificationSettings() {
+    return {
+        notifyType: '{{ boss.notify_type if boss else "email" }}',
+        notifyTarget: '{{ boss.notify_target if boss and boss.notify_target else "" }}',
+        saving: false,
+        testing: false,
+        message: '',
+        success: false,
+
+        async saveSettings() {
+            this.saving = true;
+            this.message = '';
+            try {
+                const response = await fetch('/api/v1/settings/notifications', {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        notify_type: this.notifyType,
+                        notify_target: this.notifyTarget || null,
+                    }),
+                });
+                if (response.ok) {
+                    this.success = true;
+                    this.message = '設定を保存しました';
+                } else {
+                    this.success = false;
+                    this.message = '保存に失敗しました';
+                }
+            } catch (e) {
+                this.success = false;
+                this.message = 'エラーが発生しました';
+            } finally {
+                this.saving = false;
+                setTimeout(() => { this.message = ''; }, 3000);
+            }
+        },
+
+        async testNotification() {
+            this.testing = true;
+            this.message = '';
+            try {
+                const response = await fetch('/api/v1/settings/notifications/test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: this.notifyType,
+                    }),
+                });
+                const data = await response.json();
+                this.success = data.success;
+                this.message = data.message;
+            } catch (e) {
+                this.success = false;
+                this.message = 'エラーが発生しました';
+            } finally {
+                this.testing = false;
+                setTimeout(() => { this.message = ''; }, 5000);
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

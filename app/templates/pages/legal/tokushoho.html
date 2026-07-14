@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <h1 class="h3 mb-4">特定商取引法に基づく表記</h1>
+
+            <p class="text-dark small mb-4">最終更新日: 2025年1月5日</p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr>
+                            <th scope="row" class="bg-light" style="width: 30%;">販売事業者</th>
+                            <td>KeepMoveLab</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">運営責任者</th>
+                            <td>代表者</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">所在地</th>
+                            <td>お問い合わせいただいた方にお知らせいたします</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">連絡先</th>
+                            <td>
+                                <a href="https://x.com/KeepMoveLab" target="_blank" rel="noopener noreferrer">
+                                    X（@KeepMoveLab）
+                                </a><br>
+                                <small class="text-dark">※お問い合わせはX DMにてお願いいたします</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">販売価格</th>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li><strong>フリープラン:</strong> 0円/月（3人まで）</li>
+                                    <li><strong>ライトプラン:</strong> 1,980円/月（税込）（10人まで）</li>
+                                    <li><strong>スタンダードプラン:</strong> 4,980円/月（税込）（30人まで）</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">販売価格以外の必要料金</th>
+                            <td>
+                                インターネット接続に必要な通信料金はお客様のご負担となります
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">支払方法</th>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li>クレジットカード（Stripe経由）</li>
+                                    <li>銀行振込</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">支払時期</th>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li><strong>クレジットカード:</strong> ご契約時および毎月の更新時に自動決済</li>
+                                    <li><strong>銀行振込:</strong> 請求書発行後、指定期日までにお支払い</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">サービス提供時期</th>
+                            <td>
+                                お支払い確認後、即時ご利用いただけます
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">返品・キャンセル</th>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li>月額サービスのため、いつでも解約可能です</li>
+                                    <li>月の途中での解約の場合、日割り返金は行いません</li>
+                                    <li>解約後も、その月末までサービスをご利用いただけます</li>
+                                </ul>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="bg-light">動作環境</th>
+                            <td>
+                                <ul class="list-unstyled mb-0">
+                                    <li>インターネット接続環境</li>
+                                    <li>最新版のWebブラウザ（Chrome、Safari、Edge、Firefox）</li>
+                                    <li>JavaScript有効</li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-5 pt-3 border-top">
+                <a href="/" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>ホームに戻る
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

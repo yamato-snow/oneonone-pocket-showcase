@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}開発用ログイン - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        開発用ログイン
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-4">
+                        <small>
+                            <strong>注意:</strong> これは開発環境専用のログイン機能です。
+                            Firebase認証をバイパスしてテストできます。
+                            本番環境では使用できません。
+                        </small>
+                    </div>
+
+                    <div id="error-message" class="alert alert-danger d-none" role="alert"></div>
+                    <div id="success-message" class="alert alert-success d-none" role="alert"></div>
+
+                    <form id="devLoginForm">
+                        <div class="mb-3">
+                            <label for="masterKey" class="form-label">マスターキー</label>
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="masterKey"
+                                placeholder="DEV_MASTER_KEY の値"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="userRole" class="form-label">ロール</label>
+                            <select class="form-select" id="userRole">
+                                <option value="boss" selected>社長 (boss)</option>
+                                <option value="employee">社員 (employee)</option>
+                                <option value="system_admin">統合管理者 (system_admin)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3" id="userSelectContainer">
+                            <label for="userSelect" class="form-label">ユーザー選択</label>
+                            <select class="form-select" id="userSelect">
+                                <option value="">読み込み中...</option>
+                            </select>
+                            <div class="form-text">
+                                ログインするユーザーを選択してください
+                            </div>
+                        </div>
+
+                        <div class="mb-4" style="display: none;">
+                            <label for="userEmail" class="form-label">メールアドレス（任意）</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="userEmail"
+                                placeholder="dev@example.com"
+                            >
+                            <div class="form-text">
+                                空欄の場合はデフォルト値が使用されます
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg" id="loginBtn">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                開発モードでログイン
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <a href="/login" class="text-decoration-none">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            通常のログインページへ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 使い方ガイド -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h6><i class="bi bi-info-circle me-2"></i>使い方</h6>
+                    <ol class="small mb-0">
+                        <li><code>.env</code> に <code>DEV_MASTER_KEY</code> を設定</li>
+                        <li>サーバーを再起動</li>
+                        <li>このページでマスターキーを入力してログイン</li>
+                        <li>Cookieが設定され、認証済み状態になります</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const userRoleSelect = document.getElementById('userRole');
+const userSelect = document.getElementById('userSelect');
+const userEmailInput = document.getElementById('userEmail');
+
+// ユーザー一覧を取得
+async function loadUsers(role) {
+    userSelect.innerHTML = '<option value="">読み込み中...</option>';
+    userSelect.disabled = true;
+
+    try {
+        const response = await fetch(`/api/v1/auth/dev/users?role=${role}`);
+        const data = await response.json();
+
+        userSelect.innerHTML = '';
+
+        if (data.users.length === 0) {
+            userSelect.innerHTML = '<option value="">ユーザーがいません</option>';
+        } else {
+            data.users.forEach((user, index) => {
+                const option = document.createElement('option');
+                option.value = user.email;
+                // 会社名がある場合は表示
+                const companyInfo = user.company_name ? ` [${user.company_name}]` : '';
+                option.textContent = `${user.name}${companyInfo}`;
+                if (index === 0) option.selected = true;
+                userSelect.appendChild(option);
+            });
+            // 最初のユーザーをメールに設定
+            userEmailInput.value = data.users[0].email;
+        }
+    } catch (error) {
+        userSelect.innerHTML = '<option value="">読み込みエラー</option>';
+        console.error('ユーザー一覧の取得に失敗:', error);
+    } finally {
+        userSelect.disabled = false;
+    }
+}
+
+// ロール変更時にユーザー一覧を更新
+userRoleSelect.addEventListener('change', function() {
+    loadUsers(this.value);
+});
+
+// ユーザー選択時にメールを更新
+userSelect.addEventListener('change', function() {
+    userEmailInput.value = this.value;
+});
+
+// 初期ロード
+loadUsers(userRoleSelect.value);
+
+document.getElementById('devLoginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const masterKey = document.getElementById('masterKey').value;
+    const userRole = document.getElementById('userRole').value;
+    const userEmail = document.getElementById('userEmail').value || userSelect.value;
+    const loginBtn = document.getElementById('loginBtn');
+    const errorDiv = document.getElementById('error-message');
+    const successDiv = document.getElementById('success-message');
+
+    // UIリセット
+    errorDiv.classList.add('d-none');
+    successDiv.classList.add('d-none');
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>ログイン中...';
+
+    try {
+        const response = await fetch('/api/v1/auth/dev/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                master_key: masterKey,
+                role: userRole,
+                email: userEmail || undefined,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'ログインに失敗しました');
+        }
+
+        // 成功
+        successDiv.textContent = `ログイン成功: ${data.email} (${data.role})`;
+        successDiv.classList.remove('d-none');
+
+        // ロールに応じたダッシュボードにリダイレクト
+        let redirectUrl = '/dashboard';
+        if (userRole === 'system_admin') {
+            redirectUrl = '/system-admin/dashboard';
+        } else if (userRole === 'employee') {
+            redirectUrl = '/employee/dashboard';
+        }
+
+        setTimeout(() => {
+            window.location.href = redirectUrl;
+        }, 500);
+
+    } catch (error) {
+        errorDiv.textContent = error.message;
+        errorDiv.classList.remove('d-none');
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>開発モードでログイン';
+    }
+});
+</script>
+{% endblock %}

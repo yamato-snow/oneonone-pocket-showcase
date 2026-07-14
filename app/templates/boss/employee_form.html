@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}{% if employee %}社員編集{% else %}社員招待{% endif %} - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        {% if employee %}
+                        <i class="bi bi-pencil me-2"></i>社員編集
+                        {% else %}
+                        <i class="bi bi-person-plus me-2"></i>社員を招待
+                        {% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="form-message"></div>
+
+                    <form id="employee-form">
+                        <div class="mb-3">
+                            <label for="name" class="form-label">名前 <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="name"
+                                   name="name"
+                                   value="{{ employee.name if employee else '' }}"
+                                   required
+                                   placeholder="山田 太郎">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">メールアドレス <span class="text-danger">*</span></label>
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   name="email"
+                                   value="{{ employee.email if employee else '' }}"
+                                   required
+                                   placeholder="yamada@example.com">
+                            {% if not employee %}
+                            <div class="form-text">
+                                このメールアドレスに招待メールが送信されます。
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if employee %}
+                        <div class="mb-3">
+                            <label for="status" class="form-label">ステータス</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="active" {% if employee.status == 'active' %}selected{% endif %}>アクティブ</option>
+                                <option value="invited" {% if employee.status == 'invited' %}selected{% endif %}>招待中</option>
+                                <option value="inactive" {% if employee.status == 'inactive' %}selected{% endif %}>非アクティブ</option>
+                            </select>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary" id="submit-btn">
+                                {% if employee %}
+                                <i class="bi bi-check-lg me-2"></i>更新
+                                {% else %}
+                                <i class="bi bi-send me-2"></i>招待を送信
+                                {% endif %}
+                            </button>
+                            <a href="/employees" class="btn btn-outline-secondary">
+                                キャンセル
+                            </a>
+                        </div>
+                    </form>
+
+                    {% if employee and employee.status == 'invited' %}
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">招待メールを再送信</span>
+                        <button type="button"
+                                class="btn btn-outline-warning btn-sm"
+                                id="resend-btn"
+                                onclick="resendInvite()">
+                            <i class="bi bi-envelope me-1"></i>再送信
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    {% if employee %}
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-danger">この社員を削除</span>
+                        <button type="button"
+                                class="btn btn-outline-danger btn-sm"
+                                onclick="deleteEmployee()">
+                            <i class="bi bi-trash me-1"></i>削除
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const isEdit = {{ 'true' if employee else 'false' }};
+const employeeId = {{ ('"%s"' % employee.id) if employee else 'null' | safe }};
+
+document.getElementById('employee-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById('submit-btn');
+    const messageDiv = document.getElementById('form-message');
+    const formData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+    };
+
+    if (isEdit) {
+        formData.status = document.getElementById('status').value;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>処理中...';
+    messageDiv.innerHTML = '';
+
+    try {
+        const url = isEdit
+            ? `/api/v1/employees/${employeeId}`
+            : '/api/v1/employees';
+        const method = isEdit ? 'PATCH' : 'POST';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'エラーが発生しました');
+        }
+
+        messageDiv.innerHTML = `
+            <div class="alert alert-success" role="alert">
+                ${isEdit ? '更新しました' : '招待を送信しました'}
+            </div>
+        `;
+
+        setTimeout(() => {
+            window.location.href = '/employees';
+        }, 1000);
+
+    } catch (error) {
+        messageDiv.innerHTML = `
+            <div class="alert alert-danger" role="alert">
+                ${error.message}
+            </div>
+        `;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = isEdit
+            ? '<i class="bi bi-check-lg me-2"></i>更新'
+            : '<i class="bi bi-send me-2"></i>招待を送信';
+    }
+});
+
+async function resendInvite() {
+    if (!confirm('招待メールを再送信しますか？')) return;
+
+    const btn = document.getElementById('resend-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+
+    try {
+        const response = await fetch(`/api/v1/employees/${employeeId}/resend-invite`, {
+            method: 'POST',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || 'エラーが発生しました');
+        }
+
+        alert('招待メールを再送信しました');
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-envelope me-1"></i>再送信';
+    }
+}
+
+async function deleteEmployee() {
+    if (!confirm('この社員を削除しますか？この操作は取り消せません。')) return;
+
+    try {
+        const response = await fetch(`/api/v1/employees/${employeeId}`, {
+            method: 'DELETE',
+        });
+
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.detail || 'エラーが発生しました');
+        }
+
+        alert('削除しました');
+        window.location.href = '/employees';
+    } catch (error) {
+        alert(error.message);
+    }
+}
+</script>
+{% endblock %}

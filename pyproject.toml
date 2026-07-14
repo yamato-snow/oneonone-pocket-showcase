@@ -1,0 +1,134 @@
+[project]
+name = "oneonone-pocket"
+version = "1.0.0"
+description = "1on1ポケット - 小規模事業者向け1on1支援ツール"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+authors = [
+    { name = "Your Name", email = "your@email.com" }
+]
+keywords = ["fastapi", "htmx", "postgresql", "ai", "1on1", "hr"]
+
+dependencies = [
+    # ==============================================================================
+    # Web Framework
+    # ==============================================================================
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "gunicorn>=23.0.0",
+    "python-multipart>=0.0.12",
+    "starlette>=0.41.0",
+    # ==============================================================================
+    # Templating (HTMX)
+    # ==============================================================================
+    "jinja2>=3.1.4",
+    "jinja2-fragments>=1.5.0",
+    # ==============================================================================
+    # Firebase (Auth only)
+    # ==============================================================================
+    "firebase-admin>=6.5.0",
+    # ==============================================================================
+    # Database (Neon PostgreSQL)
+    # ==============================================================================
+    "sqlalchemy[asyncio]>=2.0.35",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "sqladmin>=0.20.0",
+    # ==============================================================================
+    # AI / LLM (OpenAI + Gemini)
+    # ==============================================================================
+    "openai>=1.55.0",
+    "google-generativeai>=0.8.0",
+    "langchain>=0.3.7",
+    "langchain-openai>=0.2.8",
+    "langchain-google-genai>=2.0.0",
+    # ==============================================================================
+    # Utilities
+    # ==============================================================================
+    "pydantic[email]>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.28.0",
+    "python-jose[cryptography]>=3.3.0",
+    # ==============================================================================
+    # Caching & Session (Optional)
+    # ==============================================================================
+    "redis>=5.2.0",
+    "aiocache>=0.12.3",
+    "itsdangerous>=2.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+# ==============================================================================
+# Ruff Configuration
+# ==============================================================================
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "UP",   # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+
+# ==============================================================================
+# Pytest Configuration
+# ==============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
+
+# ==============================================================================
+# Coverage Configuration
+# ==============================================================================
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.22.1",
+]

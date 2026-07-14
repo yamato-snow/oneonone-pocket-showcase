@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}システム管理ダッシュボード - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ヘッダー -->
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-shield-check me-2 text-primary"></i>
+            システム管理ダッシュボード
+        </h2>
+    </div>
+
+    <!-- 統計カード -->
+    <div class="row g-4 mb-4">
+        <!-- 企業数 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-secondary small mb-1">企業数</p>
+                            <h3 class="mb-0">{{ stats.total_companies }}</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-2">
+                            <i class="bi bi-building fs-4 text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="text-success small">
+                            <i class="bi bi-check-circle me-1"></i>
+                            アクティブ: {{ stats.active_companies }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boss数 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-secondary small mb-1">社長・管理者数</p>
+                            <h3 class="mb-0">{{ stats.total_bosses }}</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-2">
+                            <i class="bi bi-person-badge fs-4 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee数 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-secondary small mb-1">従業員数</p>
+                            <h3 class="mb-0">{{ stats.total_employees }}</h3>
+                        </div>
+                        <div class="bg-info bg-opacity-10 rounded-3 p-2">
+                            <i class="bi bi-people fs-4 text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- アクティブ率 -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-secondary small mb-1">アクティブ率</p>
+                            <h3 class="mb-0">{{ stats.active_rate }}%</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 rounded-3 p-2">
+                            <i class="bi bi-graph-up fs-4 text-success"></i>
+                        </div>
+                    </div>
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: {{ stats.active_rate }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- クイックアクション -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0">
+                <i class="bi bi-lightning-charge me-2"></i>
+                クイックアクション
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="/system-admin/companies" class="btn btn-outline-primary w-100 py-3">
+                        <i class="bi bi-building me-2"></i>
+                        企業管理
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/system-admin/settings" class="btn btn-outline-secondary w-100 py-3">
+                        <i class="bi bi-gear me-2"></i>
+                        システム設定
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/admin" class="btn btn-outline-dark w-100 py-3">
+                        <i class="bi bi-database me-2"></i>
+                        データベース管理
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - {{ settings.APP_NAME }}{% endblock %}
+
+{% block head %}
+<style>
+    .chat-container {
+        height: calc(100vh - 120px);
+    }
+    .chat-sidebar {
+        width: 280px;
+    }
+    .chat-messages {
+        height: calc(100% - 140px);
+        overflow-y: auto;
+    }
+    .message-bubble {
+        max-width: 80%;
+    }
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+    }
+    .typing-dot {
+        animation: bounce 0.6s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.1s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.2s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container d-flex" x-data="chatApp()">
+    <!-- Sidebar: Conversations (Desktop) -->
+    <div class="chat-sidebar d-none d-md-flex flex-column bg-dark">
+        <div class="d-flex align-items-center justify-content-between p-3 bg-dark border-bottom border-secondary">
+            <span class="text-white fw-semibold">チャット履歴</span>
+            <button @click="newConversation()" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-plus"></i>
+            </button>
+        </div>
+        <nav class="flex-grow-1 overflow-auto p-2">
+            <template x-for="conv in conversations" :key="conv.id">
+                <button @click="loadConversation(conv.id)"
+                        :class="{ 'bg-secondary': currentConversationId === conv.id }"
+                        class="btn btn-dark text-start w-100 d-flex align-items-center mb-1 text-light">
+                    <i class="bi bi-chat-dots me-2 text-secondary"></i>
+                    <span x-text="conv.title" class="text-truncate"></span>
+                </button>
+            </template>
+        </nav>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="flex-grow-1 d-flex flex-column bg-light">
+        <!-- Chat Messages -->
+        <div id="chat-messages" class="chat-messages p-3">
+            <template x-for="msg in messages" :key="msg.id">
+                <div :class="msg.role === 'user' ? 'd-flex justify-content-end' : 'd-flex justify-content-start'" class="mb-3">
+                    <div :class="msg.role === 'user'
+                        ? 'bg-primary text-white rounded-start-3 rounded-top-3'
+                        : 'bg-white text-dark rounded-end-3 rounded-top-3 shadow-sm'"
+                         class="message-bubble p-3">
+                        <p class="mb-0 white-space-pre-wrap" x-text="msg.content" style="white-space: pre-wrap;"></p>
+                        <p x-show="msg.provider" class="small opacity-50 mb-0 mt-1" x-text="msg.provider"></p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Loading Indicator -->
+            <div x-show="isLoading" class="d-flex justify-content-start mb-3">
+                <div class="bg-white rounded-end-3 rounded-top-3 shadow-sm p-3">
+                    <div class="d-flex gap-1">
+                        <div class="typing-dot bg-secondary rounded-circle" style="width: 8px; height: 8px;"></div>
+                        <div class="typing-dot bg-secondary rounded-circle" style="width: 8px; height: 8px;"></div>
+                        <div class="typing-dot bg-secondary rounded-circle" style="width: 8px; height: 8px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Streaming Response -->
+            <div x-show="streamingResponse" class="d-flex justify-content-start mb-3">
+                <div class="message-bubble bg-white text-dark rounded-end-3 rounded-top-3 shadow-sm p-3">
+                    <p class="mb-0" x-text="streamingResponse" style="white-space: pre-wrap;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="border-top bg-white p-3">
+            <!-- Provider Selector -->
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <label class="form-label mb-0 text-secondary small">AIモデル:</label>
+                <select x-model="selectedProvider" class="form-select form-select-sm" style="width: auto;">
+                    <option value="openai">OpenAI (GPT-4o)</option>
+                    <option value="gemini">Google (Gemini)</option>
+                </select>
+                <div class="form-check">
+                    <input type="checkbox" x-model="useStreaming" class="form-check-input" id="streamingCheck">
+                    <label class="form-check-label small text-secondary" for="streamingCheck">ストリーミング</label>
+                </div>
+            </div>
+
+            <form @submit.prevent="sendMessage()" class="d-flex gap-3">
+                <div class="flex-grow-1">
+                    <textarea x-model="inputMessage"
+                              @keydown.enter.prevent="if (!$event.shiftKey) sendMessage()"
+                              placeholder="メッセージを入力... (Shift+Enterで改行)"
+                              rows="2"
+                              class="form-control"></textarea>
+                </div>
+                <button type="submit"
+                        :disabled="isLoading || !inputMessage.trim()"
+                        class="btn btn-primary px-4">
+                    <span x-show="!isLoading">送信</span>
+                    <span x-show="isLoading" class="spinner-border spinner-border-sm"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function chatApp() {
+    return {
+        messages: [],
+        conversations: [],
+        inputMessage: '',
+        isLoading: false,
+        streamingResponse: '',
+        currentConversationId: null,
+        selectedProvider: 'openai',
+        useStreaming: true,
+
+        async init() {
+            await this.loadConversations();
+        },
+
+        async loadConversations() {
+            try {
+                const response = await fetch('/api/v1/ai/conversations', {
+                    headers: {
+                        'Authorization': `Bearer ${currentIdToken}`
+                    }
+                });
+                const data = await response.json();
+                this.conversations = data.conversations || [];
+            } catch (error) {
+                console.error('会話履歴の読み込みエラー:', error);
+            }
+        },
+
+        async loadConversation(conversationId) {
+            try {
+                const response = await fetch(`/api/v1/ai/conversations/${conversationId}/messages`, {
+                    headers: {
+                        'Authorization': `Bearer ${currentIdToken}`
+                    }
+                });
+                const data = await response.json();
+                this.messages = data.messages || [];
+                this.currentConversationId = conversationId;
+                this.scrollToBottom();
+            } catch (error) {
+                console.error('メッセージ読み込みエラー:', error);
+            }
+        },
+
+        newConversation() {
+            this.messages = [];
+            this.currentConversationId = null;
+        },
+
+        async sendMessage() {
+            if (!this.inputMessage.trim() || this.isLoading) return;
+
+            const userMessage = this.inputMessage.trim();
+            this.inputMessage = '';
+
+            // ユーザーメッセージを追加
+            this.messages.push({
+                id: Date.now(),
+                role: 'user',
+                content: userMessage
+            });
+            this.scrollToBottom();
+
+            this.isLoading = true;
+
+            try {
+                if (this.useStreaming) {
+                    await this.sendStreamingMessage(userMessage);
+                } else {
+                    await this.sendNormalMessage(userMessage);
+                }
+
+                // 会話一覧を更新
+                await this.loadConversations();
+            } catch (error) {
+                console.error('送信エラー:', error);
+                this.messages.push({
+                    id: Date.now(),
+                    role: 'assistant',
+                    content: 'エラーが発生しました: ' + error.message
+                });
+            }
+
+            this.isLoading = false;
+            this.scrollToBottom();
+        },
+
+        async sendNormalMessage(userMessage) {
+            const response = await fetch('/api/v1/ai/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${currentIdToken}`
+                },
+                body: JSON.stringify({
+                    message: userMessage,
+                    conversation_id: this.currentConversationId,
+                    provider: this.selectedProvider
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'APIエラー');
+            }
+
+            const data = await response.json();
+            this.currentConversationId = data.conversation_id;
+
+            this.messages.push({
+                id: Date.now(),
+                role: 'assistant',
+                content: data.response,
+                provider: data.provider
+            });
+        },
+
+        async sendStreamingMessage(userMessage) {
+            const response = await fetch('/api/v1/ai/chat/stream', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${currentIdToken}`
+                },
+                body: JSON.stringify({
+                    message: userMessage,
+                    conversation_id: this.currentConversationId,
+                    provider: this.selectedProvider
+                })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'APIエラー');
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            this.streamingResponse = '';
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value);
+                const lines = chunk.split('\n');
+
+                for (const line of lines) {
+                    if (line.startsWith('data: ')) {
+                        const data = line.slice(6);
+                        if (data === '[DONE]') {
+                            // ストリーミング完了
+                            this.messages.push({
+                                id: Date.now(),
+                                role: 'assistant',
+                                content: this.streamingResponse,
+                                provider: this.selectedProvider
+                            });
+                            this.streamingResponse = '';
+                        } else {
+                            this.streamingResponse += data;
+                            this.scrollToBottom();
+                        }
+                    }
+                }
+            }
+        },
+
+        scrollToBottom() {
+            this.$nextTick(() => {
+                const container = document.getElementById('chat-messages');
+                container.scrollTop = container.scrollHeight;
+            });
+        }
+    };
+}
+</script>
+{% endblock %}

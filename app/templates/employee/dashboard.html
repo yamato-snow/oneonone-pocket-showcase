@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}マイダッシュボード - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- ヘッダー -->
+    <div class="d-flex align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="bi bi-speedometer2 me-2 text-primary"></i>
+            マイダッシュボード
+        </h2>
+    </div>
+
+    <!-- 今週のコンディション -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-heart-pulse me-2"></i>
+                        今週のコンディション（{{ week_of.strftime('%m/%d') }}週）
+                    </h5>
+                </div>
+                <div class="card-body text-center py-4">
+                    {% if this_week_condition %}
+                    <div class="mb-2" style="font-size: 4rem;">
+                        {% if this_week_condition.level == 3 %}&#128522;
+                        {% elif this_week_condition.level == 2 %}&#128528;
+                        {% else %}&#128546;{% endif %}
+                    </div>
+                    <span class="badge fs-5 {% if this_week_condition.level == 3 %}bg-success{% elif this_week_condition.level == 2 %}bg-warning{% else %}bg-danger{% endif %}">
+                        {{ this_week_condition.level_label }}
+                    </span>
+                    {% if this_week_condition.comment %}
+                    <p class="text-muted mt-2 mb-0">{{ this_week_condition.comment }}</p>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted mb-3">まだ今週のコンディションを入力していません</p>
+                    <a href="/conditions/check" class="btn btn-primary">
+                        <i class="bi bi-heart-pulse me-1"></i>
+                        コンディションを入力
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- コンディション履歴（直近4週） -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white border-bottom">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        コンディション推移
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if conditions %}
+                    <div class="d-flex justify-content-around align-items-end" style="min-height: 100px;">
+                        {% for cond in conditions %}
+                        <div class="text-center">
+                            <div style="font-size: 2rem;">
+                                {% if cond.level == 3 %}&#128522;
+                                {% elif cond.level == 2 %}&#128528;
+                                {% else %}&#128546;{% endif %}
+                            </div>
+                            <small class="text-muted d-block">{{ cond.week_of.strftime('%m/%d') }}</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">まだ履歴がありません</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 直近の1on1 -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-chat-dots me-2"></i>
+                直近の1on1
+            </h5>
+            <a href="/employee/one-on-ones" class="btn btn-outline-primary btn-sm">
+                すべて見る
+            </a>
+        </div>
+        <div class="card-body p-0">
+            {% if one_on_ones %}
+            <div class="list-group list-group-flush">
+                {% for oo, boss in one_on_ones %}
+                <a href="/employee/one-on-ones/{{ oo.id }}" class="list-group-item list-group-item-action">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ oo.created_at.strftime('%Y/%m/%d') }}</strong>
+                            <span class="text-muted">with {{ boss.name }}</span>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-chat-square-text text-muted" style="font-size: 2rem;"></i>
+                <p class="text-muted mt-2 mb-0">まだ1on1の記録がありません</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- クイックアクション -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-bottom">
+            <h5 class="mb-0">
+                <i class="bi bi-lightning-charge me-2"></i>
+                クイックアクション
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="/conditions/check" class="btn btn-outline-primary w-100 py-3">
+                        <i class="bi bi-heart-pulse me-2"></i>
+                        コンディション入力
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/employee/one-on-ones" class="btn btn-outline-secondary w-100 py-3">
+                        <i class="bi bi-clock-history me-2"></i>
+                        1on1履歴
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="/chat" class="btn btn-outline-info w-100 py-3">
+                        <i class="bi bi-robot me-2"></i>
+                        AIチャット
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

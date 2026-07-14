@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}週次コンディションチェック - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-heart-pulse me-2"></i>
+                        週次コンディションチェック
+                    </h4>
+                    <small class="text-muted">
+                        {{ week_of.strftime('%Y年%m月%d日') }} 週
+                    </small>
+                </div>
+                <div class="card-body">
+                    {% if existing_condition %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-check-circle me-2"></i>
+                        今週は既に回答済みです。変更する場合は再度選択してください。
+                    </div>
+                    {% endif %}
+
+                    <form hx-post="/api/v1/conditions"
+                          hx-target="#result"
+                          hx-swap="innerHTML"
+                          x-data="{
+                              level: {{ existing_condition.level if existing_condition else 0 }},
+                              comment: '{{ existing_condition.comment or '' }}',
+                              submitting: false
+                          }">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">今週の調子はいかがですか？</label>
+                            <div class="d-flex justify-content-center gap-4 my-4">
+                                <!-- 不調 -->
+                                <div class="text-center">
+                                    <input type="radio" name="level" value="1" id="level1"
+                                           class="btn-check" x-model="level"
+                                           {% if existing_condition and existing_condition.level == 1 %}checked{% endif %}>
+                                    <label class="btn btn-outline-danger rounded-circle p-4" for="level1"
+                                           style="width: 100px; height: 100px;">
+                                        <span style="font-size: 2.5rem;">&#128546;</span>
+                                    </label>
+                                    <div class="mt-2 small">不調</div>
+                                </div>
+                                <!-- 普通 -->
+                                <div class="text-center">
+                                    <input type="radio" name="level" value="2" id="level2"
+                                           class="btn-check" x-model="level"
+                                           {% if existing_condition and existing_condition.level == 2 %}checked{% endif %}>
+                                    <label class="btn btn-outline-warning rounded-circle p-4" for="level2"
+                                           style="width: 100px; height: 100px;">
+                                        <span style="font-size: 2.5rem;">&#128528;</span>
+                                    </label>
+                                    <div class="mt-2 small">普通</div>
+                                </div>
+                                <!-- 好調 -->
+                                <div class="text-center">
+                                    <input type="radio" name="level" value="3" id="level3"
+                                           class="btn-check" x-model="level"
+                                           {% if existing_condition and existing_condition.level == 3 %}checked{% endif %}>
+                                    <label class="btn btn-outline-success rounded-circle p-4" for="level3"
+                                           style="width: 100px; height: 100px;">
+                                        <span style="font-size: 2.5rem;">&#128522;</span>
+                                    </label>
+                                    <div class="mt-2 small">好調</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="comment" class="form-label">一言コメント（任意）</label>
+                            <input type="text" class="form-control" id="comment" name="comment"
+                                   placeholder="今週の一言があれば..."
+                                   maxlength="100"
+                                   x-model="comment"
+                                   value="{{ existing_condition.comment or '' }}">
+                            <div class="form-text">100文字以内</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg"
+                                    :disabled="level == 0 || submitting"
+                                    @click="submitting = true">
+                                <span class="htmx-indicator spinner-border spinner-border-sm me-2"></span>
+                                {% if existing_condition %}更新する{% else %}送信する{% endif %}
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="result" class="mt-3"></div>
+                </div>
+            </div>
+
+            <!-- 過去の履歴 -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        過去のコンディション
+                    </h5>
+                </div>
+                <div class="card-body"
+                     hx-get="/api/v1/conditions"
+                     hx-trigger="load"
+                     hx-target="this"
+                     hx-swap="innerHTML">
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm text-secondary" role="status">
+                            <span class="visually-hidden">読み込み中...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // フォーム送信成功時の処理
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        if (evt.detail.successful && evt.detail.pathInfo.requestPath === '/api/v1/conditions') {
+            document.getElementById('result').innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    コンディションを登録しました！
+                </div>
+            `;
+        }
+    });
+</script>
+{% endblock %}

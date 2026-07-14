@@ -1,0 +1,105 @@
+# ==============================================================================
+# 1on1ポケット - Docker Compose
+# FastAPI + HTMX + PostgreSQL + AI
+# ==============================================================================
+
+services:
+  # ============================================================================
+  # FastAPI Application (HTMX + AI)
+  # ============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: oneonone-pocket-app
+    ports:
+      - "4100:8000"
+    volumes:
+      - .:/app
+      # 仮想環境をNamed volumeで永続化（ホストのマウントから保護＆再作成時も保持）
+      - venv_data:/app/.venv
+      # Firebase credentials
+      - ./firebase-credentials.json:/app/firebase-credentials.json:ro
+    environment:
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/firebase-credentials.json
+    env_file:
+      - .env
+    depends_on:
+      - db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # PostgreSQL Database (ローカル開発用)
+  # 本番環境では Neon PostgreSQL を使用
+  # ============================================================================
+  db:
+    image: postgres:16-alpine
+    container_name: oneonone-pocket-db
+    ports:
+      - "4120:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-oneonone_pocket}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # pgAdmin (開発用DB GUI)
+  # ============================================================================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: oneonone-pocket-pgadmin
+    ports:
+      - "4140:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+    profiles:
+      - tools  # docker compose --profile tools up で起動
+
+  # ============================================================================
+  # Redis (セッション/キャッシュ用)
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: oneonone-pocket-redis
+    ports:
+      - "4130:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - full  # docker compose --profile full up で起動
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  redis_data:
+  venv_data:  # Python仮想環境を永続化
+
+networks:
+  default:
+    name: oneonone-pocket-network

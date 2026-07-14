@@ -1,0 +1,34 @@
+{% if conditions %}
+<div class="list-group list-group-flush">
+    {% for c in conditions %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <div class="small text-muted">{{ c.week_of.strftime('%Y/%m/%d') }} 週</div>
+            <div class="mt-1">
+                {% if c.level == 3 %}
+                <span class="badge bg-success">
+                    <span>&#128522;</span> 好調
+                </span>
+                {% elif c.level == 2 %}
+                <span class="badge bg-warning text-dark">
+                    <span>&#128528;</span> 普通
+                </span>
+                {% elif c.level == 1 %}
+                <span class="badge bg-danger">
+                    <span>&#128546;</span> 不調
+                </span>
+                {% endif %}
+                {% if c.comment %}
+                <span class="ms-2 text-muted small">{{ c.comment }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-4 text-muted">
+    <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+    <p class="mt-2 mb-0">履歴がありません</p>
+</div>
+{% endif %}

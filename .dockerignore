@@ -1,0 +1,64 @@
+# ==============================================================================
+# 1on1ポケット - Docker Ignore
+# ==============================================================================
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+.tox
+.nox
+
+# IDEs
+.idea
+.vscode
+*.swp
+*.swo
+
+# Documentation
+*.md
+!README.md
+docs/
+
+# Docker
+Dockerfile*
+docker-compose*
+.docker
+.dockerignore
+
+# Dev Container
+.devcontainer
+
+# Firebase credentials (mount as volume instead)
+firebase-credentials.json
+*-credentials.json
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Tests
+tests/
+pytest.ini
+
+# Scripts（docker-entrypoint.shは除外しない）
+scripts/
+!scripts/docker-entrypoint.sh
+
+# Misc
+*.log
+.DS_Store
+Thumbs.db

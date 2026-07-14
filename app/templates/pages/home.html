@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section - Mobile First -->
+<section class="py-4 py-md-5 bg-primary">
+    <div class="container py-3 py-md-5">
+        <div class="row justify-content-center">
+            <div class="col-12 text-center text-white">
+                <span class="badge bg-warning text-dark mb-3 px-3 py-2">小規模事業者向け1on1支援ツール</span>
+                <h1 class="display-5 display-md-3 fw-bold mb-3 mb-md-4">
+                    <span class="d-block">3分で終わる1on1で</span>
+                    <span class="d-block text-warning">離職を防ぐ</span>
+                </h1>
+                <p class="lead mb-4 text-white">
+                    人材育成に時間が取れない社長のために。<br class="d-none d-md-block">
+                    AIが質問を提案するから、何を聞けばいいか迷わない。
+                </p>
+                <div class="d-grid d-md-flex gap-2 gap-md-3 justify-content-md-center mb-4">
+                    {% if user %}
+                        {% if user.role == "system_admin" %}
+                        <a href="/system-admin/dashboard" class="btn btn-warning btn-lg px-4 py-3 fw-bold" aria-label="管理ダッシュボードへ移動">
+                            管理ダッシュボードへ <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                        </a>
+                        {% elif user.role == "employee" %}
+                        <a href="/employee/dashboard" class="btn btn-warning btn-lg px-4 py-3 fw-bold" aria-label="マイページへ移動">
+                            マイページへ <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                        </a>
+                        {% else %}
+                        <a href="/dashboard" class="btn btn-warning btn-lg px-4 py-3 fw-bold" aria-label="ダッシュボードへ移動">
+                            ダッシュボードへ <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="https://x.com/KeepMoveLab" target="_blank" rel="noopener noreferrer" class="btn btn-warning btn-lg px-4 py-3 fw-bold" aria-label="でお問い合わせ">
+                        <i class="bi bi-twitter-x me-2" aria-hidden="true"></i>でお問い合わせ
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="d-flex flex-wrap justify-content-center gap-2 gap-md-3 small">
+                    <span class="text-white"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>3人まで無料</span>
+                    <span class="text-white"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>10人 月1,980円</span>
+                    <span class="text-white"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>初期費用0円</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Problem Section -->
+<section class="py-4 py-md-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-danger mb-2">こんなお悩みありませんか？</span>
+            <h2 class="h3 h2-md fw-bold">小規模事業者の人材育成課題</h2>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-danger border-2">
+                    <div class="card-body text-center p-3">
+                        <div class="h2 text-danger mb-2" aria-label="62.4パーセント">62.4%</div>
+                        <p class="card-text small fw-bold mb-1">「指導する人材が不足している」</p>
+                        <small class="text-dark" style="font-size: 0.7rem;">ものづくり白書2023</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-danger border-2">
+                    <div class="card-body text-center p-3">
+                        <div class="h2 text-danger mb-2" aria-label="46.6パーセント">46.6%</div>
+                        <p class="card-text small fw-bold mb-1">「人材育成を行う時間がない」</p>
+                        <small class="text-dark" style="font-size: 0.7rem;">ものづくり白書2023</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-warning border-2">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-currency-yen h2 text-warning mb-2" aria-hidden="true"></i>
+                        <p class="card-text small fw-bold mb-1">「既存ツールは月4,000円超で高い」</p>
+                        <small class="text-dark" style="font-size: 0.7rem;">10人×400円/ID</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card h-100 border-secondary border-2">
+                    <div class="card-body text-center p-3">
+                        <i class="bi bi-question-circle h2 text-secondary mb-2" aria-hidden="true"></i>
+                        <p class="card-text small fw-bold mb-1">「1on1で何を聞けばいいかわからない」</p>
+                        <small class="text-dark" style="font-size: 0.7rem;">社長の本音</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <div class="alert alert-primary d-inline-block px-4 py-2 small">
+                <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>
+                <strong>1on1ポケット</strong>なら、これらの課題をすべて解決
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary mb-2">3分1on1を実現する3つの機能</span>
+            <h2 class="h3 h2-md fw-bold">シンプルだから続けられる</h2>
+        </div>
+
+        <div class="row g-3">
+            <!-- Feature 1 -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-3 p-md-4 text-center">
+                        <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-3 d-inline-block mb-2">
+                            <i class="bi bi-heart-pulse fs-3" aria-hidden="true"></i>
+                        </div>
+                        <span class="badge bg-primary mb-2 d-block mx-auto" style="width: fit-content;">STEP 1</span>
+                        <h3 class="h6 card-title">週次コンディションチェック</h3>
+                        <p class="card-text text-dark small">
+                            社員が毎週<strong>1クリック</strong>でコンディションを入力。「好調」「普通」「不調」の3段階。
+                        </p>
+                        <div class="bg-light rounded p-2">
+                            <small class="text-success"><i class="bi bi-check2 me-1" aria-hidden="true"></i>不調時は社長に自動通知</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-3 p-md-4 text-center">
+                        <div class="rounded-circle bg-success bg-opacity-10 text-success p-3 d-inline-block mb-2">
+                            <i class="bi bi-robot fs-3" aria-hidden="true"></i>
+                        </div>
+                        <span class="badge bg-success mb-2 d-block mx-auto" style="width: fit-content;">STEP 2</span>
+                        <h3 class="h6 card-title">AI質問提案</h3>
+                        <p class="card-text text-dark small">
+                            コンディション履歴をもとに、<strong>AIが質問を自動生成</strong>。「何を聞けばいいか」考える時間ゼロ。
+                        </p>
+                        <div class="bg-light rounded p-2">
+                            <small class="text-success"><i class="bi bi-check2 me-1" aria-hidden="true"></i>状況に応じた最適な質問</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body p-3 p-md-4 text-center">
+                        <div class="rounded-circle bg-warning bg-opacity-25 text-dark p-3 d-inline-block mb-2">
+                            <i class="bi bi-journal-text fs-3" aria-hidden="true"></i>
+                        </div>
+                        <span class="badge bg-warning text-dark mb-2 d-block mx-auto" style="width: fit-content;">STEP 3</span>
+                        <h3 class="h6 card-title">1on1メモ記録</h3>
+                        <p class="card-text text-dark small">
+                            話した内容をサッとメモ。<strong>次回の1on1で振り返れる</strong>から継続的な改善が可能。
+                        </p>
+                        <div class="bg-light rounded p-2">
+                            <small class="text-success"><i class="bi bi-check2 me-1" aria-hidden="true"></i>社員ごとの履歴を一覧表示</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Comparison Section -->
+<section class="py-4 py-md-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-secondary mb-2">他社ツールとの比較</span>
+            <h2 class="h3 h2-md fw-bold">1on1ポケットが選ばれる理由</h2>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white small">
+                <caption class="visually-hidden">1on1ポケットと他社ツールの機能比較表</caption>
+                <thead class="table-primary">
+                    <tr>
+                        <th scope="col">項目</th>
+                        <th scope="col" class="text-center bg-primary text-white">1on1ポケット</th>
+                        <th scope="col" class="text-center">A社</th>
+                        <th scope="col" class="text-center">B社</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row" class="fw-bold">10人利用時</th>
+                        <td class="text-center table-success"><strong class="text-success">¥1,980</strong></td>
+                        <td class="text-center">¥4,000</td>
+                        <td class="text-center">¥5,000</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-bold">お試し</th>
+                        <td class="text-center table-success"><strong class="text-success">3人まで無料</strong></td>
+                        <td class="text-center">14日間</td>
+                        <td class="text-center">なし</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-bold">AI質問提案</th>
+                        <td class="text-center table-success"><i class="bi bi-check-circle-fill text-success" aria-label="対応"></i></td>
+                        <td class="text-center"><i class="bi bi-x-circle text-secondary" aria-label="非対応"></i></td>
+                        <td class="text-center">オプション</td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-bold">不調アラート</th>
+                        <td class="text-center table-success"><i class="bi bi-check-circle-fill text-success" aria-label="対応"></i><br><small>LINE/メール</small></td>
+                        <td class="text-center"><i class="bi bi-check-circle-fill text-success" aria-label="対応"></i></td>
+                        <td class="text-center"><i class="bi bi-check-circle-fill text-success" aria-label="対応"></i></td>
+                    </tr>
+                    <tr>
+                        <th scope="row" class="fw-bold">セットアップ</th>
+                        <td class="text-center table-success"><strong class="text-success">5分</strong></td>
+                        <td class="text-center">30分〜</td>
+                        <td class="text-center">1時間〜</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Persona Section -->
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-info text-dark mb-2">こんな方におすすめ</span>
+            <h2 class="h3 h2-md fw-bold">ターゲットユーザー</h2>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-12 col-md-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-header bg-primary text-white text-center py-2">
+                        <i class="bi bi-building me-2" aria-hidden="true"></i>小規模製造業
+                    </div>
+                    <div class="card-body p-3">
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="mb-1"><i class="bi bi-check text-primary me-1" aria-hidden="true"></i>従業員5〜20人</li>
+                            <li class="mb-1"><i class="bi bi-check text-primary me-1" aria-hidden="true"></i>専任人事なし</li>
+                            <li class="mb-1"><i class="bi bi-check text-primary me-1" aria-hidden="true"></i>社長が全員を直接管理</li>
+                            <li><i class="bi bi-check text-primary me-1" aria-hidden="true"></i>面談時間が取れない</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white text-center py-2">
+                        <i class="bi bi-shop me-2" aria-hidden="true"></i>小規模サービス業
+                    </div>
+                    <div class="card-body p-3">
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>従業員5〜15人</li>
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>店舗/拠点が分散</li>
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>シフト勤務</li>
+                            <li><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>離職率を下げたい</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card h-100">
+                    <div class="card-header bg-secondary text-white text-center py-2">
+                        <i class="bi bi-hammer me-2" aria-hidden="true"></i>建設業・工務店
+                    </div>
+                    <div class="card-body p-3">
+                        <ul class="list-unstyled mb-0 small">
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>従業員10〜30人</li>
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>現場が分散</li>
+                            <li class="mb-1"><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>後継者不足</li>
+                            <li><i class="bi bi-check text-secondary me-1" aria-hidden="true"></i>若手の定着が課題</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="py-4 py-md-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-primary mb-2">ご利用の流れ</span>
+            <h2 class="h3 h2-md fw-bold">導入ステップ</h2>
+        </div>
+
+        <div class="row g-3 align-items-center">
+            <div class="col-12 col-lg-7">
+                <ol class="list-unstyled">
+                    <li class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <span class="badge bg-primary rounded-circle fs-6 p-2">1</span>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="h6 mb-1">お問い合わせ</h3>
+                            <p class="text-dark mb-0 small">まずはお気軽にご相談ください。デモのご案内をいたします。</p>
+                        </div>
+                    </li>
+                    <li class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <span class="badge bg-primary rounded-circle fs-6 p-2">2</span>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="h6 mb-1">オンラインデモ（30分）</h3>
+                            <p class="text-dark mb-0 small">実際の画面をお見せしながら、ご質問にお答えします。</p>
+                        </div>
+                    </li>
+                    <li class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <span class="badge bg-primary rounded-circle fs-6 p-2">3</span>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="h6 mb-1">アカウント発行</h3>
+                            <p class="text-dark mb-0 small">ご契約後、社長アカウントを発行。社員の招待もサポートします。</p>
+                        </div>
+                    </li>
+                    <li class="d-flex">
+                        <div class="flex-shrink-0">
+                            <span class="badge bg-success rounded-circle fs-6 p-2">4</span>
+                        </div>
+                        <div class="ms-3">
+                            <h3 class="h6 mb-1">利用開始</h3>
+                            <p class="text-dark mb-0 small">すぐに使い始められます。導入後もサポートいたします。</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+            <div class="col-12 col-lg-5 text-center">
+                <div class="bg-white rounded-4 shadow-sm p-4">
+                    <div class="row text-center g-2">
+                        <div class="col-4">
+                            <div class="h3 text-primary fw-bold mb-0">3</div>
+                            <small class="text-dark">分/回</small>
+                            <p class="small mb-0 text-dark">1on1時間</p>
+                        </div>
+                        <div class="col-4">
+                            <div class="h3 text-success fw-bold mb-0">1</div>
+                            <small class="text-dark">クリック</small>
+                            <p class="small mb-0 text-dark">入力</p>
+                        </div>
+                        <div class="col-4">
+                            <div class="h3 text-warning fw-bold mb-0">0</div>
+                            <small class="text-dark">円</small>
+                            <p class="small mb-0 text-dark">初期費用</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section class="py-4 py-md-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="badge bg-warning text-dark mb-2">シンプル料金</span>
+            <h2 class="h3 h2-md fw-bold">小規模事業者のための価格設定</h2>
+            <p class="text-dark mt-2 small">30人以下の企業に特化。競合の半額以下で全機能。</p>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            <!-- フリープラン -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-secondary">
+                    <div class="card-header bg-secondary text-white text-center py-2">
+                        <h3 class="h6 mb-0">フリー</h3>
+                    </div>
+                    <div class="card-body p-3 text-center">
+                        <div class="h2 fw-bold text-secondary mb-0">
+                            ¥0<small class="fs-6 text-dark">/月</small>
+                        </div>
+                        <p class="text-dark mb-2"><strong>3人まで</strong></p>
+
+                        <ul class="list-unstyled text-start small mb-3">
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>コンディションチェック</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>AI質問提案</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>1on1メモ記録</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>ダッシュボード</li>
+                            <li class="py-1 text-dark"><i class="bi bi-x text-secondary me-1" aria-hidden="true"></i>LINE通知</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ライトプラン -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-primary">
+                    <div class="card-header bg-primary text-white text-center py-2">
+                        <h3 class="h6 mb-0">ライト</h3>
+                    </div>
+                    <div class="card-body p-3 text-center">
+                        <div class="h2 fw-bold text-primary mb-0">
+                            ¥1,980<small class="fs-6 text-dark">/月</small>
+                        </div>
+                        <p class="text-dark mb-2"><strong>10人まで</strong></p>
+
+                        <ul class="list-unstyled text-start small mb-3">
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>コンディションチェック</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>AI質問提案</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>1on1メモ記録・履歴</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>ダッシュボード</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>不調アラート（メール）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- スタンダードプラン -->
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-success shadow position-relative">
+                    <span class="badge bg-success position-absolute top-0 start-50 translate-middle px-2 py-1 small">人気</span>
+                    <div class="card-header bg-success text-white text-center py-2">
+                        <h3 class="h6 mb-0">スタンダード</h3>
+                    </div>
+                    <div class="card-body p-3 text-center">
+                        <div class="h2 fw-bold text-success mb-0">
+                            ¥4,980<small class="fs-6 text-dark">/月</small>
+                        </div>
+                        <p class="text-dark mb-2"><strong>30人まで</strong></p>
+
+                        <ul class="list-unstyled text-start small mb-3">
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>コンディションチェック</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>AI質問提案</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>1on1メモ記録・履歴</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>ダッシュボード</li>
+                            <li class="py-1"><i class="bi bi-check text-success me-1" aria-hidden="true"></i>不調アラート（LINE/メール）</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 30人超の案内 -->
+        <div class="text-center mt-4">
+            <p class="text-dark mb-1 small">
+                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                <strong>30人を超える企業様へ</strong>
+            </p>
+            <p class="text-secondary small mb-0">
+                小規模事業者に特化したサービスです。30人超の場合は他社サービスをご検討ください。
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="py-4 py-md-5 bg-primary">
+    <div class="container text-center py-3 py-md-4">
+        <h2 class="h3 h2-md fw-bold text-white mb-3">
+            「急に辞めます」を防ぐ<br>
+            <span class="text-warning">3分1on1</span>、始めませんか？
+        </h2>
+        <p class="text-white mb-4 small">
+            社員のコンディションを週次で把握。<br>
+            問題に気づくのが遅れて後悔する前に。
+        </p>
+        {% if not user %}
+        <div class="d-grid d-md-flex gap-2 justify-content-md-center">
+            <a href="https://x.com/KeepMoveLab" target="_blank" rel="noopener noreferrer" class="btn btn-warning btn-lg px-4 py-3 fw-bold" aria-label="でお問い合わせ">
+                <i class="bi bi-twitter-x me-2" aria-hidden="true"></i>でお問い合わせ
+            </a>
+        </div>
+        <p class="text-white-50 mt-3 small mb-0">
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>通常1営業日以内にご返信
+        </p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Footer Info -->
+<section class="py-3 bg-dark text-white">
+    <div class="container">
+        <div class="row text-center g-2 mb-3">
+            <div class="col-4">
+                <i class="bi bi-shield-lock fs-5 mb-1 d-block" aria-hidden="true"></i>
+                <small style="font-size: 0.7rem;">SSL暗号化</small>
+            </div>
+            <div class="col-4">
+                <i class="bi bi-cloud-check fs-5 mb-1 d-block" aria-hidden="true"></i>
+                <small style="font-size: 0.7rem;">Google Cloud</small>
+            </div>
+            <div class="col-4">
+                <i class="bi bi-headset fs-5 mb-1 d-block" aria-hidden="true"></i>
+                <small style="font-size: 0.7rem;">サポート対応</small>
+            </div>
+        </div>
+        <div class="text-center border-top border-secondary pt-3">
+            <a href="/privacy" class="text-white-50 small text-decoration-none me-3">プライバシーポリシー</a>
+            <a href="/terms" class="text-white-50 small text-decoration-none me-3">利用規約</a>
+            <a href="/tokushoho" class="text-white-50 small text-decoration-none">特商法表記</a>
+            <p class="text-white-50 small mt-2 mb-0">&copy; 2025 {{ settings.APP_NAME }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

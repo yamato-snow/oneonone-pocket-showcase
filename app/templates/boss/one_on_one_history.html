@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}1on1履歴 - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-clock-history me-2"></i>
+                1on1履歴
+            </h2>
+            <p class="text-muted mb-0">過去の1on1記録を確認できます</p>
+        </div>
+        <a href="/conditions/dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            ダッシュボードへ
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            {% if one_on_ones %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>日時</th>
+                            <th>社員</th>
+                            <th>メモ（抜粋）</th>
+                            <th class="text-end">アクション</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for oo, emp in one_on_ones %}
+                        <tr>
+                            <td class="align-middle">
+                                <div>{{ oo.created_at.strftime('%Y/%m/%d') }}</div>
+                                <small class="text-muted">{{ oo.created_at.strftime('%H:%M') }}</small>
+                            </td>
+                            <td class="align-middle">
+                                <strong>{{ emp.name }}</strong>
+                            </td>
+                            <td class="align-middle" style="max-width: 300px;">
+                                {% if oo.memo %}
+                                <span class="text-truncate d-inline-block" style="max-width: 280px;">
+                                    {{ oo.memo[:100] }}{% if oo.memo|length > 100 %}...{% endif %}
+                                </span>
+                                {% else %}
+                                <span class="text-muted fst-italic">メモなし</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end align-middle">
+                                <a href="/one-on-one/{{ emp.id }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-chat-dots me-1"></i>
+                                    新規1on1
+                                </a>
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#detailModal"
+                                        onclick="showDetail('{{ oo.id }}', '{{ emp.name }}', '{{ oo.created_at.strftime('%Y/%m/%d %H:%M') }}', `{{ oo.memo|replace('`', '\\`')|replace('\n', '\\n') if oo.memo else '' }}`)">
+                                    <i class="bi bi-eye me-1"></i>
+                                    詳細
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-chat-square-text text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">まだ1on1記録がありません</p>
+                <a href="/conditions/dashboard" class="btn btn-primary">
+                    <i class="bi bi-heart-pulse me-1"></i>
+                    ダッシュボードで社員を選択
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 詳細モーダル -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-chat-dots me-2"></i>
+                    1on1詳細
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <strong>社員:</strong> <span id="modal-employee"></span>
+                </div>
+                <div class="mb-3">
+                    <strong>日時:</strong> <span id="modal-date"></span>
+                </div>
+                <div>
+                    <strong>メモ:</strong>
+                    <pre id="modal-memo" class="bg-light p-3 rounded mt-2" style="white-space: pre-wrap; font-family: inherit;"></pre>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">閉じる</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showDetail(id, employee, date, memo) {
+        document.getElementById('modal-employee').textContent = employee;
+        document.getElementById('modal-date').textContent = date;
+        document.getElementById('modal-memo').textContent = memo || 'メモなし';
+    }
+</script>
+{% endblock %}

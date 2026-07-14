@@ -1,0 +1,44 @@
+{% if user %}
+<!-- Logged In User Menu (Bootstrap Dropdown) -->
+<div class="dropdown">
+    <button class="btn btn-link text-decoration-none d-flex align-items-center gap-2 dropdown-toggle"
+            type="button" id="userMenuDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        {% if user.picture %}
+        <img src="{{ user.picture }}" alt="Avatar" class="rounded-circle" width="32" height="32">
+        {% else %}
+        <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+             style="width: 32px; height: 32px;">
+            <span class="text-white small fw-medium">
+                {{ user.email[0] | upper if user.email else 'U' }}
+            </span>
+        </div>
+        {% endif %}
+        <span class="d-none d-md-inline text-dark">{{ user.name or user.email }}</span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenuDropdown">
+        <li class="px-3 py-2 border-bottom">
+            <p class="mb-0 fw-medium text-truncate" style="max-width: 180px;">{{ user.name or 'ユーザー' }}</p>
+            <p class="mb-0 small text-secondary text-truncate" style="max-width: 180px;">{{ user.email }}</p>
+        </li>
+        {% if user.role == "system_admin" %}
+        <li><a class="dropdown-item" href="/system-admin/dashboard"><i class="bi bi-shield-check me-2"></i>管理ダッシュボード</a></li>
+        {% elif user.role == "boss" %}
+        <li><a class="dropdown-item" href="/dashboard"><i class="bi bi-speedometer2 me-2"></i>ダッシュボード</a></li>
+        <li><a class="dropdown-item" href="/chat"><i class="bi bi-chat-dots me-2"></i>AIチャット</a></li>
+        {% elif user.role == "employee" %}
+        <li><a class="dropdown-item" href="/employee/dashboard"><i class="bi bi-speedometer2 me-2"></i>マイダッシュボード</a></li>
+        <li><a class="dropdown-item" href="/conditions/check"><i class="bi bi-heart-pulse me-2"></i>コンディション入力</a></li>
+        <li><a class="dropdown-item" href="/chat"><i class="bi bi-chat-dots me-2"></i>AIチャット</a></li>
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item text-danger" onclick="signOut()"><i class="bi bi-box-arrow-right me-2"></i>ログアウト</button></li>
+    </ul>
+</div>
+{% else %}
+<!-- Guest Menu -->
+<div class="d-flex align-items-center gap-2">
+    <a href="/login" class="btn btn-primary">
+        <i class="bi bi-box-arrow-in-right me-1"></i>ログイン
+    </a>
+</div>
+{% endif %}

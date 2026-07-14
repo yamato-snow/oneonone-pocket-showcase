@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}1on1 - {{ employee.name }}さん - {{ settings.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- ヘッダー -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="/conditions/dashboard">ダッシュボード</a></li>
+                    <li class="breadcrumb-item"><a href="/one-on-ones">1on1履歴</a></li>
+                    <li class="breadcrumb-item active">{{ employee.name }}さん</li>
+                </ol>
+            </nav>
+            <h2 class="mb-0">
+                <i class="bi bi-chat-dots me-2"></i>
+                1on1 - {{ employee.name }}さん
+            </h2>
+        </div>
+        <a href="/conditions/dashboard" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            戻る
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- 左カラム: コンディション＆AI提案 -->
+        <div class="col-lg-5">
+            <!-- 直近のコンディション -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-heart-pulse me-2"></i>
+                        直近のコンディション
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_conditions %}
+                    <div class="list-group list-group-flush">
+                        {% for c in recent_conditions %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <div class="small text-muted">{{ c.week_of.strftime('%Y/%m/%d') }} 週</div>
+                                <div class="mt-1">
+                                    {% if c.level == 3 %}
+                                    <span class="badge bg-success">
+                                        <span>&#128522;</span> 好調
+                                    </span>
+                                    {% elif c.level == 2 %}
+                                    <span class="badge bg-warning text-dark">
+                                        <span>&#128528;</span> 普通
+                                    </span>
+                                    {% elif c.level == 1 %}
+                                    <span class="badge bg-danger">
+                                        <span>&#128546;</span> 不調
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if c.comment %}
+                            <div class="text-muted small text-end" style="max-width: 150px;">
+                                {{ c.comment }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3 text-muted">
+                        <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                        <p class="mt-2 mb-0">まだコンディション記録がありません</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- AI質問提案 -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-stars me-2"></i>
+                        AI質問提案
+                    </h5>
+                    <button class="btn btn-sm btn-primary"
+                            hx-post="/api/v1/one-on-ones/ai-questions?employee_id={{ employee.id }}"
+                            hx-target="#ai-questions"
+                            hx-swap="innerHTML"
+                            hx-indicator="#ai-loading">
+                        <i class="bi bi-arrow-clockwise me-1"></i>
+                        提案を生成
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="ai-loading" class="htmx-indicator text-center py-3">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">生成中...</span>
+                        </div>
+                        <p class="mt-2 text-muted">AIが質問を考えています...</p>
+                    </div>
+                    <div id="ai-questions">
+                        {% include "components/ai_questions.html" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右カラム: メモ＆履歴 -->
+        <div class="col-lg-7">
+            <!-- メモエディタ -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        1on1メモ
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form hx-post="/api/v1/one-on-ones"
+                          hx-target="#save-result"
+                          hx-swap="innerHTML"
+                          x-data="{ memo: '', saving: false }">
+                        <input type="hidden" name="employee_id" value="{{ employee.id }}">
+                        <div class="mb-3">
+                            <textarea class="form-control"
+                                      name="memo"
+                                      rows="10"
+                                      placeholder="1on1の内容をメモしましょう...
+
+- 話した内容
+- 次回までのアクション
+- 気づいたこと"
+                                      x-model="memo"></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-info-circle me-1"></i>
+                                保存すると1on1記録として残ります
+                            </small>
+                            <button type="submit" class="btn btn-success"
+                                    :disabled="!memo.trim() || saving"
+                                    @click="saving = true">
+                                <span class="htmx-indicator spinner-border spinner-border-sm me-2"></span>
+                                <i class="bi bi-check-lg me-1"></i>
+                                1on1を完了
+                            </button>
+                        </div>
+                    </form>
+                    <div id="save-result" class="mt-3"></div>
+                </div>
+            </div>
+
+            <!-- 過去の1on1履歴 -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        過去の1on1
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if past_one_on_ones %}
+                    <div class="list-group list-group-flush">
+                        {% for oo in past_one_on_ones %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="small text-muted">
+                                    {{ oo.created_at.strftime('%Y/%m/%d %H:%M') }}
+                                </div>
+                            </div>
+                            {% if oo.memo %}
+                            <div class="mt-2">
+                                <pre class="mb-0" style="white-space: pre-wrap; font-family: inherit;">{{ oo.memo }}</pre>
+                            </div>
+                            {% else %}
+                            <div class="text-muted fst-italic mt-2">メモなし</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-chat-square-text" style="font-size: 2rem;"></i>
+                        <p class="mt-2 mb-0">まだ1on1記録がありません</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // フォーム送信成功時の処理
+    document.body.addEventListener('htmx:afterRequest', function(evt) {
+        if (evt.detail.successful && evt.detail.pathInfo.requestPath === '/api/v1/one-on-ones') {
+            document.getElementById('save-result').innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    1on1記録を保存しました！
+                    <a href="/one-on-ones" class="alert-link ms-2">履歴を見る</a>
+                </div>
+            `;
+            // フォームをリセット
+            evt.detail.elt.reset();
+        }
+    });
+</script>
+{% endblock %}

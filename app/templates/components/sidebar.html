@@ -1,0 +1,59 @@
+<!-- サイドバーコンポーネント -->
+<aside class="d-flex flex-column flex-shrink-0 p-3 bg-white shadow-sm" style="width: 280px; min-height: 100%;">
+    <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
+        <span class="fs-4">1on1ポケット</span>
+    </a>
+    <hr>
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item">
+            <a href="/dashboard" class="nav-link link-dark">
+                <i class="bi bi-house-door me-2"></i>
+                ダッシュボード
+            </a>
+        </li>
+        {% if user %}
+        <li>
+            <a href="/conditions/dashboard" class="nav-link link-dark">
+                <i class="bi bi-heart-pulse me-2"></i>
+                コンディション
+            </a>
+        </li>
+        <li>
+            <a href="/one-on-ones" class="nav-link link-dark">
+                <i class="bi bi-chat-dots me-2"></i>
+                1on1
+            </a>
+        </li>
+        <li>
+            <a href="/employees" class="nav-link link-dark">
+                <i class="bi bi-people me-2"></i>
+                社員管理
+            </a>
+        </li>
+        <li>
+            <a href="/settings" class="nav-link link-dark">
+                <i class="bi bi-gear me-2"></i>
+                設定
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+    <hr>
+    {% if user %}
+    <div class="dropdown">
+        <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle" id="dropdownUser" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle me-2 fs-4"></i>
+            <strong>{{ user.email | default('ユーザー') }}</strong>
+        </a>
+        <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser">
+            <li><a class="dropdown-item" href="/settings">設定</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#" onclick="signOut()">ログアウト</a></li>
+        </ul>
+    </div>
+    {% else %}
+    <div>
+        <a href="/login" class="btn btn-outline-primary w-100">ログイン</a>
+    </div>
+    {% endif %}
+</aside>
