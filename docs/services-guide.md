@@ -85,7 +85,7 @@ except Exception as e:
 | `OPENAI_API_KEY` | OpenAI APIキー | - |
 | `OPENAI_MODEL` | OpenAIモデル | `gpt-6-luna` |
 | `GOOGLE_AI_API_KEY` | Google AI APIキー | - |
-| `GOOGLE_AI_MODEL` | Geminiモデル | `gemini-1.5-flash` |
+| `GOOGLE_AI_MODEL` | Geminiモデル | `gemini-3.6-flash` |
 
 ---
 
