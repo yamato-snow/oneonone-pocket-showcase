@@ -83,7 +83,7 @@ except Exception as e:
 |------|------|----------|
 | `LLM_PROVIDER` | デフォルトプロバイダー | `openai` |
 | `OPENAI_API_KEY` | OpenAI APIキー | - |
-| `OPENAI_MODEL` | OpenAIモデル | `gpt-4o-mini` |
+| `OPENAI_MODEL` | OpenAIモデル | `gpt-6-luna` |
 | `GOOGLE_AI_API_KEY` | Google AI APIキー | - |
 | `GOOGLE_AI_MODEL` | Geminiモデル | `gemini-1.5-flash` |
 

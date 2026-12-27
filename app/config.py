@@ -134,7 +134,7 @@ class Settings(BaseSettings):
     # ==========================================================================
     # OpenAI
     OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-4o-mini"
+    OPENAI_MODEL: str = "gpt-6-luna"
 
     # Google Gemini
     GOOGLE_AI_API_KEY: str = ""
