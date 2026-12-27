@@ -138,7 +138,7 @@ class Settings(BaseSettings):
 
     # Google Gemini
     GOOGLE_AI_API_KEY: str = ""
-    GOOGLE_AI_MODEL: str = "gemini-1.5-flash"
+    GOOGLE_AI_MODEL: str = "gemini-3.6-flash"
 
     # Default LLM Provider (openai or gemini)
     LLM_PROVIDER: Literal["openai", "gemini"] = "openai"

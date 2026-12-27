@@ -115,7 +115,7 @@ class GeminiService(BaseLLMService):
     # タイムアウト設定（秒）
     DEFAULT_TIMEOUT = 60
 
-    def __init__(self, api_key: str, model: str = "gemini-1.5-flash"):
+    def __init__(self, api_key: str, model: str = "gemini-3.6-flash"):
         import google.generativeai as genai
 
         genai.configure(api_key=api_key)

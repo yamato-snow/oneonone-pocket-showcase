@@ -235,7 +235,7 @@ oneonone-pocket/
 2. **.env に設定**
    ```bash
    GOOGLE_AI_API_KEY=AIzaSy...
-   GOOGLE_AI_MODEL=gemini-2.0-flash
+   GOOGLE_AI_MODEL=gemini-3.6-flash
    LLM_PROVIDER=gemini
    ```
 
