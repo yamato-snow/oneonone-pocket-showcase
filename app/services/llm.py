@@ -46,7 +46,7 @@ class OpenAIService(BaseLLMService):
     DEFAULT_TIMEOUT = 60.0
     STREAM_TIMEOUT = 120.0
 
-    def __init__(self, api_key: str, model: str = "gpt-4o-mini"):
+    def __init__(self, api_key: str, model: str = "gpt-6-luna"):
         from openai import AsyncOpenAI
 
         self.client = AsyncOpenAI(

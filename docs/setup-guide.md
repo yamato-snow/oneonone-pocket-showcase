@@ -245,14 +245,14 @@ Gemini の代わりに OpenAI を使用することも可能:
 
 ```bash
 OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_MODEL=gpt-6-luna
 LLM_PROVIDER=openai
 ```
 
 ### 料金
 
 - **Gemini**: 無料枠あり（1日あたりのリクエスト数制限）
-- **OpenAI**: 従量課金（gpt-4o-mini は比較的安価）
+- **OpenAI**: 従量課金（gpt-6-luna は100万トークンあたり入力 $0.10・出力 $0.50。推論に使うトークンも出力として課金）
 
 ---
 
